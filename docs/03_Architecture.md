@@ -72,7 +72,6 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  flowchart TD
   S([Bắt đầu]) --> C[Lựa chọn sản phẩm và cập nhật giỏ hàng]
   C --> O[Khởi tạo yêu cầu đặt hàng]
   O --> V{Thiết bị ONLINE và tồn kho khả dụng?}
