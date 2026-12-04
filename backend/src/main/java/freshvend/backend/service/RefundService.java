@@ -1,5 +1,6 @@
 package freshvend.backend.service;
 
+import java.time.OffsetDateTime;
 import freshvend.backend.entity.Dispense;
 import freshvend.backend.entity.Payment;
 import freshvend.backend.entity.Refund;
@@ -82,5 +83,46 @@ public class RefundService {
         refund.setStatus("PENDING");
 
         return refundRepository.save(refund);
+    }
+    @Transactional
+    public Refund confirmRefund(Long refundId) {
+
+        Refund refund = refundRepository.findById(refundId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Refund not found"));
+
+        if ("COMPLETED".equals(refund.getStatus())) {
+            return refund;
+        }
+
+        if (!"PENDING".equals(refund.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Invalid refund status");
+        }
+
+        refund.setStatus("COMPLETED");
+        refund.setCompletedAt(OffsetDateTime.now());
+
+        refundRepository.save(refund);
+
+        Payment payment = refund.getPayment();
+
+        long totalRefund = refundRepository
+                .findByPayment_Id(payment.getId())
+                .stream()
+                .filter(r -> "COMPLETED".equals(r.getStatus()))
+                .mapToLong(Refund::getAmountVnd)
+                .sum();
+
+        if (totalRefund == payment.getAmountVnd()) {
+            payment.setStatus("REFUNDED");
+            payment.getOrder().setStatus("REFUNDED");
+
+            paymentRepository.save(payment);
+        }
+
+        return refund;
     }
 }

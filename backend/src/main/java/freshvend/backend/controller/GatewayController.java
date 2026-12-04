@@ -32,7 +32,10 @@ public class GatewayController {
                 payment.getId(),
                 payment.getOrder().getId(),
                 payment.getProviderRef(),
+                payment.getMethod(),
                 payment.getAmountVnd(),
+                payment.getCashReceivedVnd(),
+                payment.getCashChangeVnd(),
                 payment.getStatus(),
                 payment.getPaidAt()
         );
@@ -46,7 +49,10 @@ public class GatewayController {
             Long paymentId,
             Long orderId,
             String providerRef,
+            String method,
             Long amountVnd,
+            Long cashReceivedVnd,
+            Long cashChangeVnd,
             String status,
             OffsetDateTime paidAt) {
     }

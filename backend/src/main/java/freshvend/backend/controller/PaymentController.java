@@ -31,7 +31,8 @@ public class PaymentController {
         Payment payment = service.createPayment(
                 orderId,
                 requestKey,
-                request.method());
+                request.method(),
+                request.cashReceivedVnd());
 
         return toResponse(payment);
     }
@@ -45,6 +46,8 @@ public class PaymentController {
                 payment.getProviderRef(),
                 payment.getMethod(),
                 payment.getAmountVnd(),
+                payment.getCashReceivedVnd(),
+                payment.getCashChangeVnd(),
                 payment.getStatus(),
                 payment.getCreatedAt(),
                 payment.getPaidAt()
@@ -52,7 +55,8 @@ public class PaymentController {
     }
 
     public record PaymentRequest(
-            String method) {
+            String method,
+            Long cashReceivedVnd) {
     }
 
     public record PaymentResponse(
@@ -62,6 +66,8 @@ public class PaymentController {
             String providerRef,
             String method,
             Long amountVnd,
+            Long cashReceivedVnd,
+            Long cashChangeVnd,
             String status,
             OffsetDateTime createdAt,
             OffsetDateTime paidAt) {

@@ -2,6 +2,7 @@ package freshvend.backend.controller;
 
 import freshvend.backend.entity.StockLot;
 import freshvend.backend.service.StockLotService;
+import freshvend.backend.service.CurrentUserService;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
@@ -15,9 +16,14 @@ import java.util.List;
 public class StockLotController {
 
     private final StockLotService service;
+    private final CurrentUserService currentUserService;
 
-    public StockLotController(StockLotService service) {
+    public StockLotController(
+            StockLotService service,
+            CurrentUserService currentUserService) {
+
         this.service = service;
+        this.currentUserService = currentUserService;
     }
 
     @GetMapping("/slots/{slotId}/lots")
@@ -40,7 +46,7 @@ public class StockLotController {
 
         StockLot lot = service.receiveStock(
                 slotId,
-                request.operatorId(),
+                currentUserService.getUserId(),
                 request.quantity(),
                 request.expiresAt());
 
@@ -61,7 +67,6 @@ public class StockLotController {
     }
 
     public record ReceiveRequest(
-            Long operatorId,
             Integer quantity,
             OffsetDateTime expiresAt) {
     }

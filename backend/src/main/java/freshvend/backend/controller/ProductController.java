@@ -31,9 +31,39 @@ public class ProductController {
     public Product updatePrice(
             @PathVariable Long productId,
             @RequestBody PriceRequest request) {
+
         return service.updatePrice(productId, request.priceVnd());
     }
 
+    @PutMapping("/{productId}")
+    public Product updateProduct(
+            @PathVariable Long productId,
+            @RequestBody ProductRequest request) {
+
+        return service.updateProduct(
+                productId,
+                request.name(),
+                request.imageUrl(),
+                request.priceVnd());
+    }
+
+    @PatchMapping("/{productId}/active")
+    public Product updateActive(
+            @PathVariable Long productId,
+            @RequestBody ActiveRequest request) {
+
+        return service.updateActive(productId, request.active());
+    }
+
     public record PriceRequest(Long priceVnd) {
+    }
+
+    public record ProductRequest(
+            String name,
+            String imageUrl,
+            Long priceVnd) {
+    }
+
+    public record ActiveRequest(Boolean active) {
     }
 }

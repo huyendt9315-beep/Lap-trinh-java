@@ -15,9 +15,15 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class PaymentService {
+
+    private static final Set<String> SUPPORTED_METHODS =
+            Set.of("CASH", "QR", "MOMO", "ZALOPAY", "CARD");
 
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
@@ -39,13 +45,32 @@ public class PaymentService {
             UUID requestKey,
             String method) {
 
+        return createPayment(
+                orderId, requestKey, method, null);
+    }
+
+    @Transactional
+    public Payment createPayment(
+            Long orderId,
+            UUID requestKey,
+            String method,
+            Long cashReceivedVnd) {
+
         if (requestKey == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Request key is required");
         }
 
-        if (!"QR".equals(method)) {
+        if (method == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Payment method is required");
+        }
+
+        method = method.trim().toUpperCase(Locale.ROOT);
+
+        if (!SUPPORTED_METHODS.contains(method)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Unsupported payment method");
@@ -61,7 +86,20 @@ public class PaymentService {
                         orderId, requestKey);
 
         if (existing.isPresent()) {
-            return existing.get();
+
+            Payment oldPayment = existing.get();
+
+            if (!method.equals(oldPayment.getMethod())
+                    || !Objects.equals(
+                            cashReceivedVnd,
+                            oldPayment.getCashReceivedVnd())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Request key already used");
+            }
+
+            return oldPayment;
         }
 
         if (!"PENDING".equals(order.getStatus())) {
@@ -113,6 +151,32 @@ public class PaymentService {
         payment.setStatus("PENDING");
         payment.setCreatedAt(now);
 
+        if ("CASH".equals(method)) {
+
+            if (cashReceivedVnd == null
+                    || cashReceivedVnd < amount) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Insufficient cash received");
+            }
+
+            payment.setCashReceivedVnd(cashReceivedVnd);
+            payment.setCashChangeVnd(
+                    cashReceivedVnd - amount);
+
+        } else {
+
+            if (cashReceivedVnd != null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Cash amount is only valid for CASH");
+            }
+
+            payment.setCashReceivedVnd(null);
+            payment.setCashChangeVnd(null);
+        }
+
         return paymentRepository.save(payment);
     }
 
@@ -128,6 +192,7 @@ public class PaymentService {
 
         return paymentRepository.findByOrder_Id(orderId);
     }
+
     @Transactional
     public Payment confirmPayment(String providerRef) {
 
@@ -161,6 +226,21 @@ public class PaymentService {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Order has expired");
+        }
+
+        if ("CASH".equals(payment.getMethod())) {
+
+            Long received = payment.getCashReceivedVnd();
+            Long amount = payment.getAmountVnd();
+
+            if (received == null || received < amount) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Insufficient cash received");
+            }
+
+            payment.setCashChangeVnd(received - amount);
         }
 
         payment.setStatus("PAID");

@@ -2,6 +2,7 @@ package freshvend.backend.controller;
 
 import freshvend.backend.entity.Alert;
 import freshvend.backend.service.AlertService;
+import freshvend.backend.service.CurrentUserService;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,9 +15,14 @@ import java.util.List;
 public class AlertController {
 
     private final AlertService alertService;
+    private final CurrentUserService currentUserService;
 
-    public AlertController(AlertService alertService) {
+    public AlertController(
+            AlertService alertService,
+            CurrentUserService currentUserService) {
+
         this.alertService = alertService;
+        this.currentUserService = currentUserService;
     }
 
     @GetMapping("/machines/{machineId}/alerts")
@@ -46,6 +52,24 @@ public class AlertController {
                 alert.getResolution());
     }
 
+    @PostMapping("/alerts/{alertId}/resolution")
+    @Transactional
+    public AlertResponse resolveAlert(
+            @PathVariable Long alertId,
+            @RequestBody ResolutionRequest request) {
+
+        Alert alert = alertService.resolveAlert(
+                alertId,
+                currentUserService.getUserId(),
+                request.resolution());
+
+        return toResponse(alert);
+    }
+
+    public record ResolutionRequest(
+            String resolution) {
+    }
+
     public record AlertResponse(
             Long alertId,
             Long machineId,
@@ -56,24 +80,6 @@ public class AlertController {
             String severity,
             OffsetDateTime openedAt,
             OffsetDateTime resolvedAt,
-            Long resolvedBy,
-            String resolution) {
-    }
-    @PostMapping("/alerts/{alertId}/resolution")
-    @Transactional
-    public AlertResponse resolveAlert(
-            @PathVariable Long alertId,
-            @RequestBody ResolutionRequest request) {
-
-        Alert alert = alertService.resolveAlert(
-                alertId,
-                request.resolvedBy(),
-                request.resolution());
-
-        return toResponse(alert);
-    }
-
-    public record ResolutionRequest(
             Long resolvedBy,
             String resolution) {
     }

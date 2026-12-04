@@ -28,6 +28,12 @@ public class Payment {
     @Column(name = "amount_vnd", nullable = false)
     private Long amountVnd;
 
+    @Column(name = "cash_received_vnd")
+    private Long cashReceivedVnd;
+
+    @Column(name = "cash_change_vnd")
+    private Long cashChangeVnd;
+
     @Column(nullable = false)
     private String status;
 
@@ -86,6 +92,22 @@ public class Payment {
 
     public void setAmountVnd(Long amountVnd) {
         this.amountVnd = amountVnd;
+    }
+
+    public Long getCashReceivedVnd() {
+        return cashReceivedVnd;
+    }
+
+    public void setCashReceivedVnd(Long cashReceivedVnd) {
+        this.cashReceivedVnd = cashReceivedVnd;
+    }
+
+    public Long getCashChangeVnd() {
+        return cashChangeVnd;
+    }
+
+    public void setCashChangeVnd(Long cashChangeVnd) {
+        this.cashChangeVnd = cashChangeVnd;
     }
 
     public String getStatus() {

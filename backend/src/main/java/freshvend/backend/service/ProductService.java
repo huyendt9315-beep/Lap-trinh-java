@@ -62,4 +62,37 @@ public class ProductService {
         product.setPriceVnd(priceVnd);
         return repository.save(product);
     }
+
+    @Transactional
+    public Product updateProduct(Long id, String name,
+                                 String imageUrl, Long priceVnd) {
+
+        if (name == null || name.isBlank()
+                || imageUrl == null
+                || priceVnd == null || priceVnd <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid product data");
+        }
+
+        Product product = getProductById(id);
+        product.setName(name);
+        product.setImageUrl(imageUrl);
+        product.setPriceVnd(priceVnd);
+
+        return repository.save(product);
+    }
+
+    @Transactional
+    public Product updateActive(Long id, Boolean active) {
+
+        if (active == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid active status");
+        }
+
+        Product product = getProductById(id);
+        product.setActive(active);
+
+        return repository.save(product);
+    }
 }
