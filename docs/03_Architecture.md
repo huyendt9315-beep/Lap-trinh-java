@@ -72,25 +72,26 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  S([Bắt đầu]) --> C[Chọn sản phẩm và giỏ hàng]
-  C --> O[Tạo đơn hàng]
-  O --> V{Máy online và đủ hàng hợp lệ?}
-  V -- False --> E[Thông báo lỗi]
-  V -- True --> P[Chọn phương thức thanh toán mô phỏng]
-  P --> Q{Thanh toán xác nhận?}
+  flowchart TD
+  S([Bắt đầu]) --> C[Lựa chọn sản phẩm và cập nhật giỏ hàng]
+  C --> O[Khởi tạo yêu cầu đặt hàng]
+  O --> V{Thiết bị ONLINE và tồn kho khả dụng?}
+  V -- False --> E[Thông báo lỗi giao dịch]
+  V -- True --> P[Lựa chọn phương thức thanh toán mô phỏng]
+  P --> Q{Giao dịch được xác nhận?}
   Q -- False --> E
-  Q -- True --> D[Tạo lệnh cấp phát FIFO]
-  D --> T[Nhận kết quả cấp phát mô phỏng]
-  T --> R{Thành công?}
-  R -- True --> K[Giảm tồn kho của đơn vị đã cấp phát]
-  K --> L{Đã cấp phát đủ đơn?}
+  Q -- True --> D[Khởi tạo lệnh cấp phát theo FIFO]
+  D --> T[Tiếp nhận kết quả cấp phát mô phỏng]
+  T --> R{Cấp phát thành công?}
+  R -- True --> K[Cập nhật số lượng tồn kho]
+  K --> L{Đã cấp phát toàn bộ đơn hàng?}
   L -- False --> T
-  L -- True --> F[Đơn COMPLETED]
-  R -- False --> N{Đã đủ 3 lần thất bại?}
+  L -- True --> F[Cập nhật trạng thái COMPLETED]
+  R -- False --> N{Số lần thất bại đạt 3?}
   N -- False --> T
-  N -- True --> H[Tạo yêu cầu hoàn tiền cho đơn vị lỗi]
-  H --> J[Admin xác nhận hoàn tiền mô phỏng]
-  J --> Z([Kết thúc luồng xử lý])
+  N -- True --> H[Khởi tạo yêu cầu hoàn tiền cho sản phẩm cấp phát thất bại]
+  H --> J[Admin xác nhận giao dịch hoàn tiền mô phỏng]
+  J --> Z([Kết thúc])
   F --> Z
   E --> Z
 ```
