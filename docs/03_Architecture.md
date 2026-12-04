@@ -75,20 +75,20 @@ flowchart TD
   S([Bắt đầu]) --> C[Chọn sản phẩm và giỏ hàng]
   C --> O[Tạo đơn hàng]
   O --> V{Máy online và đủ hàng hợp lệ?}
-  V -- Không --> E[Thông báo lỗi]
-  V -- Có --> P[Chọn phương thức thanh toán mô phỏng]
+  V -- False --> E[Thông báo lỗi]
+  V -- True --> P[Chọn phương thức thanh toán mô phỏng]
   P --> Q{Thanh toán xác nhận?}
-  Q -- Không --> E
-  Q -- Có --> D[Tạo lệnh cấp phát FIFO]
+  Q -- False --> E
+  Q -- True --> D[Tạo lệnh cấp phát FIFO]
   D --> T[Nhận kết quả cấp phát mô phỏng]
   T --> R{Thành công?}
-  R -- Có --> K[Giảm tồn kho của đơn vị đã cấp phát]
+  R -- True --> K[Giảm tồn kho của đơn vị đã cấp phát]
   K --> L{Đã cấp phát đủ đơn?}
-  L -- Không --> T
-  L -- Có --> F[Đơn COMPLETED]
-  R -- Không --> N{Đã đủ 3 lần thất bại?}
-  N -- Không --> T
-  N -- Có --> H[Tạo yêu cầu hoàn tiền cho đơn vị lỗi]
+  L -- False --> T
+  L -- True --> F[Đơn COMPLETED]
+  R -- False --> N{Đã đủ 3 lần thất bại?}
+  N -- False --> T
+  N -- True --> H[Tạo yêu cầu hoàn tiền cho đơn vị lỗi]
   H --> J[Admin xác nhận hoàn tiền mô phỏng]
   J --> Z([Kết thúc luồng xử lý])
   F --> Z
