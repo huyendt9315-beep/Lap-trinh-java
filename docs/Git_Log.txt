@@ -1,0 +1,49 @@
+﻿9830a22 | huyendt9315-beep | 2026-12-04 23:10:09 +0700 | Complete FreshVend web application FIX7
+4995119 | huyendt9315-beep | 2026-12-04 22:58:24 +0700 | Update project README and installation guide
+084bc4b | huyendt9315-beep | 2026-12-04 22:56:02 +0700 | Add FreshVend demo database
+75ef8fc | huyendt9315-beep | 2026-11-28 12:53:32 +0700 | Add files via upload
+5e3ee57 | huyendt9315-beep | 2026-11-28 04:11:52 +0700 | Add FreshVend Spring Boot backend
+8b725cc | huyendt9315-beep | 2026-11-27 23:06:50 +0700 | Organize IoT demo backend
+a8cf182 | huyendt9315-beep | 2026-11-27 23:05:09 +0700 | Organize frontend source code
+9cd37a9 | huyendt9315-beep | 2026-11-27 23:02:28 +0700 | Organize API documentation
+7a82fff | huyendt9315-beep | 2026-11-27 23:01:47 +0700 | Organize ESP32 firmware
+cedc2e3 | huyendt9315-beep | 2026-11-27 23:01:08 +0700 | Organize IoT source code
+667dd8a | huyendt9315-beep | 2026-11-27 22:59:57 +0700 | Organize IoT source code
+d601567 | huyendt9315-beep | 2026-11-27 22:58:27 +0700 | Organize IoT source code
+02cb8cf | huyendt9315-beep | 2026-11-27 22:54:44 +0700 | Organize IoT source code
+31e6a5d | huyendt9315-beep | 2026-11-27 22:54:00 +0700 | Organize IoT source code
+e3d5c94 | huyendt9315-beep | 2026-11-27 22:52:39 +0700 | Organize IoT source code
+d6ebdb1 | huyendt9315-beep | 2026-11-27 22:51:48 +0700 | Organize IoT source code
+e4dcc5f | huyendt9315-beep | 2026-11-27 22:46:07 +0700 | Organize IoT source code
+296e93a | huyendt9315-beep | 2026-11-27 22:39:12 +0700 | Move project plan to docs
+8fdfe59 | huyendt9315-beep | 2026-11-27 22:38:37 +0700 | Move project plan to docs
+05d2e59 | huyendt9315-beep | 2026-11-27 22:38:04 +0700 | Move project plan to docs
+8635538 | huyendt9315-beep | 2026-11-27 22:37:39 +0700 | Move project plan to docs
+5d8319b | huyendt9315-beep | 2026-11-27 22:36:01 +0700 | Move project plan to docs
+dd018d0 | huyendt9315-beep | 2026-11-27 22:31:16 +0700 | Create docs folder
+1c571f1 | nguyentienthinh12 | 2026-11-27 06:21:02 +0700 | Add files via upload
+e31e0be | nguyentienthinh12 | 2026-11-27 06:18:29 +0700 | Delete IoTSimulator.java
+8098444 | nguyentienthinh12 | 2026-11-27 06:17:49 +0700 | Delete Iot
+d27b4db | nguyentienthinh12 | 2026-11-27 06:16:52 +0700 | Create Iot
+11e2c72 | nguyentienthinh12 | 2026-11-27 06:15:19 +0700 | Delete Iot
+f42e7ed | nguyentienthinh12 | 2026-11-27 06:14:44 +0700 | Create Iot
+7a5aa74 | nguyentienthinh12 | 2026-11-27 06:12:59 +0700 | Delete Iot
+643f118 | nguyentienthinh12 | 2026-11-27 06:12:16 +0700 | Create Iot
+6c74c02 | nguyentienthinh12 | 2026-11-26 23:06:54 +0000 | Refactor DemoBackend for improved API simulation
+6870359 | Nh├ón ─Éß║╖ng ├üi | 2026-11-25 13:54:41 +0700 | Update FreshVend interface and admin inventory
+7e6f4e1 | ─Éß║╖ng ├üi Nh├ón | 2026-11-25 13:47:44 +0700 | Delete FreshVend.html
+e2e908e | huyenanh247 | 2026-11-18 19:26:29 +0700 | FreshVend_API.html
+b2cd2aa | Nh├ón ─Éß║╖ng ├üi | 2026-11-14 04:56:51 +0700 | Update FreshVend.html
+1d3ae8f | nguyentienthinh12 | 2026-11-11 22:01:01 +0700 | Add files via upload
+fab160b | nguyentienthinh12 | 2026-11-11 19:19:51 +0700 | Delete IOT.java
+15cfd7c | nguyentienthinh12 | 2026-11-11 19:19:41 +0700 | Delete Demobackend.java
+0732cee | nguyentienthinh12 | 2026-11-08 10:25:19 +0700 | Create IOT.java
+39d260d | nguyentienthinh12 | 2026-11-08 10:24:47 +0700 | Create Demobackend.java
+656b157 | trieutd4802-ai | 2026-11-07 21:46:27 +0700 | bß╗ò sung ─æß║╖c tß║ú REST API v├á OpenAPI cho FreshVend
+c0b0820 | trieutd4802-ai | 2026-11-07 20:18:13 +0700 | Update 04_Database-Design.md
+80f133c | trieutd4802-ai | 2026-11-07 19:51:30 +0700 | bß╗ò sung thiß║┐t kß║┐ PostgreSQL v├á ERD cho FreshVend
+9c9d41f | huyendt9315-beep | 2026-11-07 13:33:03 +0700 | Update 01_Project-Plan.md
+6257a50 | huyendt9315-beep | 2026-10-29 18:20:38 +0700 | Create Project
+971aff6 | huyendt9315-beep | 2026-10-29 18:16:42 +0700 | Update 01_Project-Plan.md
+8187192 | huyendt9315-beep | 2026-10-29 18:09:12 +0700 | Create 01_Project-Plan.md
+8ddcffd | huyendt9315-beep | 2026-10-03 13:14:58 +0700 | Initial commit
