@@ -147,12 +147,17 @@ ERD trên chỉ biểu diễn các quan hệ chính, không thay thế schema SQ
 
 ```mermaid
 flowchart LR
-  subgraph PC[Máy tính chạy demo]
-    BR[Trình duyệt] -->|HTTP localhost:8080| APP[Spring Boot / Java 21]
-    APP -->|JDBC localhost:5432| PG[(PostgreSQL freshvend)]
-    APP --- ST[Static FreshVend_API.html]
+  subgraph PC["Local Deployment Environment"]
+    BR["Web Browser (Client)"]
+    APP["Application Server - Spring Boot / Java 21"]
+    PG[("Database Server - PostgreSQL / freshvend")]
+    ST["Frontend Artifact - FreshVend_API.html"]
+    BR <-->|HTTP / REST API - Port 8080| APP
+    APP <-->|JDBC - Port 5432| PG
+    APP ---|Static Resource Hosting| ST
   end
-  G[GitHub repository] -. Tải mã nguồn .-> APP
+  G["GitHub - Source Code Repository"]
+  G -. Git Clone / Pull .-> APP
 ```
 
 - Backend phục vụ cả REST API và giao diện static tại cổng 8080.
