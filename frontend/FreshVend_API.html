@@ -166,7 +166,7 @@
     @keyframes modalEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
     .icon-close{border:0;background:#f1f5f0;color:#536c59;width:35px;height:35px;border-radius:11px;display:grid;place-items:center;font-size:19px;position:absolute;top:19px;right:19px;z-index:2}
     .detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:27px;align-items:center}
-    .detail-image{height:365px;border-radius:19px;background:#edf6e8;overflow:hidden;display:grid;place-items:center;font-size:110px}
+    .detail-image{position:relative;height:365px;border-radius:19px;background:#edf6e8;overflow:hidden;display:grid;place-items:center;font-size:110px}
     .detail-image img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;opacity:0}.detail-image .detail-emoji{font-size:110px}
     .detail-info h2{font-size:25px;color:var(--forest);line-height:1.4;letter-spacing:-.7px;margin:14px 0 10px}
     .detail-info .detail-cost{font-size:26px;font-weight:800;color:var(--green);margin:18px 0}
@@ -394,11 +394,11 @@
         <div class="admin-heading">
           <div><div class="label-top">FRESHVEND MANAGEMENT</div><h1>Admin / Operator Dashboard</h1>
           <p>Quản lý máy bán hàng, tồn kho, nhiệt độ, cảnh báo và doanh thu trên một màn hình.</p></div>
-          <span class="admin-demo-tag">● DỮ LIỆU DEMO – CHƯA KẾT NỐI BACKEND</span>
+          <span class="admin-demo-tag">● DEMO LOCAL – SẢN PHẨM KẾT NỐI BACKEND</span>
         </div>
         <div class="admin-toolbar">
           <select id="admin-machine-filter" aria-label="Chọn máy"><option value="all">Tất cả máy</option><option value="FV-001">FV-001 · Đại học</option><option value="FV-002">FV-002 · Văn phòng</option></select>
-          <button class="admin-action light" type="button" onclick="renderAdminDashboard()">↻ Làm mới</button>
+          <button class="admin-action light" type="button" onclick="renderAdminDashboard();renderAdminExtended()">↻ Làm mới</button>
           <button class="admin-action" type="button" onclick="exportAdminCsv()">↓ Xuất CSV</button>
         </div>
         <div class="admin-stats">
@@ -435,7 +435,7 @@
         <div class="admin-panel admin-product-manager" style="margin:16px 0">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3>Quản lý sản phẩm & tồn kho</h3><button class="admin-action" onclick="showProductForm()">＋ Thêm sản phẩm</button></div>
           <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Tên sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Tồn kho</th><th>Thao tác</th></tr></thead><tbody id="admin-products-list"></tbody></table></div>
-          <p class="admin-note">Thay đổi sản phẩm và tồn kho lưu trong trình duyệt (localStorage) cho bản demo.</p>
+          <p class="admin-note">Sản phẩm lưu qua Backend. Tồn kho bán được theo máy 1; nhập kho và gán khay thực hiện riêng.</p>
         </div>
         <div class="admin-panel" style="margin-bottom:16px"><h3>📈 Thống kê bán hàng</h3><div class="admin-stats" style="margin-bottom:0"><div class="admin-stat"><small>Doanh thu demo</small><strong id="sales-revenue">0 ₫</strong><span>Giao dịch thành công</span></div><div class="admin-stat"><small>Số đơn</small><strong id="sales-orders">0</strong><span>Đơn hàng</span></div><div class="admin-stat"><small>Sản phẩm đã bán</small><strong id="sales-items">0</strong><span>Tổng số phần</span></div><div class="admin-stat"><small>Bán chạy nhất</small><strong id="sales-top">—</strong><span>Theo số lượng</span></div></div><div id="sales-product-breakdown" style="margin-top:12px"></div></div>
         <div class="admin-bottom">
@@ -554,20 +554,20 @@
     </div>
   </div>
 
-  <div class="overlay" id="receipt-overlay"><div class="dialog receipt-dialog" role="dialog" aria-modal="true" aria-labelledby="receipt-title"><div class="success-check">✓</div><h2 id="receipt-title">Đơn hàng thành công!</h2><p class="receipt-sub">Sản phẩm đã được phân phối thành công xuống khe nhận hàng bên dưới.</p><div class="receipt-paper" id="receipt-content"></div><button class="checkout-btn" type="button" onclick="closeReceipt()">Hoàn tất</button></div></div>
+  <div class="overlay" id="receipt-overlay"><div class="dialog receipt-dialog" role="dialog" aria-modal="true" aria-labelledby="receipt-title"><div class="success-check">✓</div><h2 id="receipt-title">Đơn hàng thành công!</h2><p class="receipt-sub">Backend đã xác nhận giao hàng giả lập. Không phát sinh chuyển tiền thật.</p><div class="receipt-paper" id="receipt-content"></div><button class="checkout-btn" type="button" onclick="closeReceipt()">Hoàn tất</button></div></div>
   <div class="overlay" id="admin-login-overlay" onclick="if(event.target===this)closeAdminLogin()"><div class="dialog admin-login-dialog" role="dialog" aria-modal="true" aria-label="Đăng nhập quản trị"><button class="icon-close" onclick="closeAdminLogin()">×</button><div class="admin-login-icon">🔐</div><h2>Đăng nhập quản trị</h2><p>Chỉ quản trị viên mới có thể quản lý kho và xem doanh số.</p><form onsubmit="adminLogin(event)"><label>Tài khoản<input id="admin-username" autocomplete="username" placeholder="Nhập tài khoản" required></label><label>Mật khẩu<input id="admin-password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required></label><button class="checkout-btn" type="submit">Đăng nhập</button></form><small class="demo-credential">Demo: admin / admin123</small></div></div>
-  <div class="overlay" id="admin-product-overlay" onclick="if(event.target===this)closeProductForm()"><div class="dialog admin-login-dialog" role="dialog" aria-modal="true"><button class="icon-close" onclick="closeProductForm()">×</button><h2 id="product-form-title">Thêm sản phẩm</h2><form id="product-form" onsubmit="saveAdminProduct(event)"><input type="hidden" id="edit-product-id"><label>Tên sản phẩm<input id="manage-name" required></label><label>Danh mục<select id="manage-category"><option value="noidia">Trái cây nội địa</option><option value="nhapkhau">Trái cây nhập khẩu</option><option value="cambuoi">Cam & bưởi</option><option value="xoai">Xoài</option><option value="chuoi">Chuối</option><option value="nho">Nho</option><option value="dua_oibo">Dưa, ổi & bơ</option><option value="tao">Táo</option><option value="le">Lê</option><option value="duatuoi">Dừa tươi</option><option value="catsan">Trái cây cắt sẵn</option></select></label><label>Giá (VNĐ)<input id="manage-price" type="number" min="1" required></label><label>Số lượng tồn<input id="manage-stock" type="number" min="0" required></label><label>Link ảnh (có thể bỏ trống)<input id="manage-image" type="url"></label><button class="checkout-btn" type="submit">Lưu sản phẩm</button></form></div></div>
+  <div class="overlay" id="admin-product-overlay" onclick="if(event.target===this)closeProductForm()"><div class="dialog admin-login-dialog" role="dialog" aria-modal="true"><button class="icon-close" onclick="closeProductForm()">×</button><h2 id="product-form-title">Thêm sản phẩm</h2><form id="product-form" onsubmit="saveAdminProduct(event)"><input type="hidden" id="edit-product-id"><label>Tên sản phẩm<input id="manage-name" required></label><label>Danh mục (tự phân loại theo tên)<select id="manage-category" disabled><option value="noidia">Trái cây nội địa</option><option value="nhapkhau">Trái cây nhập khẩu</option><option value="cambuoi">Cam & bưởi</option><option value="xoai">Xoài</option><option value="chuoi">Chuối</option><option value="nho">Nho</option><option value="dua_oibo">Dưa, ổi & bơ</option><option value="tao">Táo</option><option value="le">Lê</option><option value="duatuoi">Dừa tươi</option><option value="catsan">Trái cây cắt sẵn</option></select></label><label>Giá (VNĐ)<input id="manage-price" type="number" min="1" required></label><label>Số lượng bán được (chỉ xem)<input id="manage-stock" type="number" readonly></label><label>Đường dẫn ảnh<input id="manage-image" type="text"></label><button class="checkout-btn" type="submit">Lưu sản phẩm</button></form></div></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   
   <script>
     'use strict';
     
     // ================= API CONFIG =================
-    const API_CONFIG = {
-        baseUrl: '',       // Địa chỉ backend, chờ TV2 cung cấp
-        machineId: '1',
-        accessToken: ''
-    };
+	const API_CONFIG = {
+	    baseUrl: '/api/v1',
+	    machineId: '1',
+	    accessToken: ''
+	};;
 
     const API_ENABLED = Boolean(API_CONFIG.baseUrl.trim());
 
@@ -615,43 +615,59 @@
     }
 
     // ================= 4 HÀM NGHIỆP VỤ API =================
-    async function apiGetCatalog() {
-        if (!API_ENABLED) { try { const saved=localStorage.getItem('freshvend_products_demo'); return saved ? JSON.parse(saved) : RAW_PRODUCTS; } catch { return RAW_PRODUCTS; } }
-        try {
-            const response = await apiRequest(`/machines/${API_CONFIG.machineId}/catalog`);
-            const list = response.data || response;
-            return list.map(p => ({
-                id: p.id,
-                code: String(p.sku || p.code || p.id),
-                type: p.category || p.type || 'noidia',
-                name: p.name || 'Sản phẩm',
-                price: Number(p.priceVnd ?? p.price ?? 0),
-                stock: Number(p.availableQty ?? p.stock ?? 0),
-                image: p.imageUrl || p.image || '',
-                icon: fruitIcon({ name: p.name })
-            }));
-        } catch (error) {
-            console.error('Lỗi lấy catalog từ server:', error);
-            return RAW_PRODUCTS;
-        }
-    }
+	async function apiGetCatalog() {
+	    try {
+	        const response = await apiRequest(
+	            `/machines/${API_CONFIG.machineId}/catalog`
+	        );
+
+	        const products = new Map();
+            const {data: master} = await apiRequest("/products");
+            const activeIds = new Set(master.filter(p=>p.active).map(p=>Number(p.id)));
+
+	        for (const p of response.data) {
+	            const id = Number(p.productId);
+                if (!activeIds.has(id)) continue;
+	            const stock = p.available ? Number(p.quantity) : 0;
+
+	            if (products.has(id)) {
+	                products.get(id).stock += stock;
+	            } else {
+	                products.set(id, {
+	                    id: id,
+	                    code: String(p.slotId),
+	                    type: RAW_PRODUCTS.find(x => x.name.trim() === p.name.trim())?.type || (/apple|táo/i.test(p.name) ? 'tao' : 'noidia'),
+	                    name: p.name,
+	                    price: Number(p.priceVnd),
+	                    stock: stock,
+	                    image: p.imageUrl === 'apple.jpg' ? RAW_PRODUCTS.find(x => x.type === 'tao').image : (p.imageUrl || ''),
+	                    icon: '🍎'
+	                });
+	            }
+	        }
+
+	        return Array.from(products.values());
+
+	    } catch (error) {
+	        console.error(error);
+	        showToast('Không thể kết nối Backend');
+	        return [];
+	    }
+	}
 
     async function apiCreateOrder(cartItems) {
         if (!API_ENABLED) {
             return { orderId: 'FV-' + Math.floor(1000 + Math.random() * 9000), expiresAt: Date.now() + 30000 };
         }
-        const response = await apiRequest('/orders', {
+        const response = await apiRequest(`/machines/${API_CONFIG.machineId}/orders`, {
             method: 'POST',
-            headers: { 'Idempotency-Key': 'IDEMPO-' + Date.now() },
-            body: {
-                machineId: API_CONFIG.machineId,
-                items: cartItems.map(i => ({ productId: i.id, quantity: i.qty }))
-            }
+            
+            body: JSON.stringify({ items: cartItems.map(i => ({ productId: i.id, quantity: i.qty })) })
         });
         const data = response.data || response;
         return {
             orderId: data.orderId || data.id,
-            expiresAt: data.expiresAt ? new Date(data.expiresAt).getTime() : Date.now() + 30000
+            expiresAt: new Date(data.reservationUntil || data.expiresAt).getTime()
         };
     }
 
@@ -662,7 +678,8 @@
         }
         return await apiRequest(`/orders/${orderId}/payments`, {
             method: 'POST',
-            body: { paymentMethod }
+            headers: { 'Idempotency-Key': crypto.randomUUID() },
+            body: JSON.stringify({ method: 'QR' })
         });
     }
 
@@ -672,7 +689,7 @@
             const isJammed = Math.random() < 0.20;
             return { status: isJammed ? 'JAMMED' : 'SUCCESS' };
         }
-        const res = await apiRequest(`/orders/${orderId}/status`);
+        const res = await apiRequest(`/orders/${orderId}`);
         return res.data || res;
     }
 
@@ -731,7 +748,7 @@
     function fruitIcon(p) {
       const n = p.name.toLowerCase();
       if(n.includes('chuối'))return '🍌'; if(n.includes('nho'))return '🍇'; if(n.includes('xoài'))return '🥭';
-      if(n.includes('táo'))return '🍎'; if(n.includes('cam')||n.includes('quýt'))return '🍊'; if(n.includes('dừa'))return '🥥';
+      if(n.includes('apple')||n.includes('táo'))return '🍎'; if(n.includes('cam')||n.includes('quýt'))return '🍊'; if(n.includes('dừa'))return '🥥';
       if(n.includes('sầu riêng'))return '🍈'; if(n.includes('bơ'))return '🥑'; if(n.includes('thanh long'))return '🍉';
       if(n.includes('dưa hấu')||n.includes('dưa'))return '🍉'; if(n.includes('dứa')||n.includes('thơm'))return '🍍'; if(n.includes('ổi'))return '🍐';
       if(n.includes('mix')||n.includes('hộp'))return '🥗'; if(n.includes('cherry'))return '🍒'; if(n.includes('vải')||n.includes('nhãn'))return '🍇'; if(n.includes('lê'))return '🍐';
@@ -784,6 +801,20 @@
       window.scrollTo({top:0,behavior:'smooth'});
     }
 
+    function getProduct(id){return PRODUCTS.find(p=>p.id===Number(id));}
+    function renderFilters(){
+      const html=Object.entries(CATEGORY_NAMES).map(([key,label])=>`<button type="button" class="filter-chip ${category===key?'active':''}" onclick="setCategory('${key}')">${escapeHtml(label)} <span class="filter-count">${PRODUCTS.filter(p=>key==='all'||p.type===key).length}</span></button>`).join('');
+      document.getElementById('desktop-filters').innerHTML=html;
+      document.getElementById('mobile-filters').innerHTML=html;
+    }
+    function setCategory(key){category=key;renderFilters();renderProducts();}
+    function addToCart(id,qty=1){
+      const p=getProduct(id);if(!p||!isMachineOnline||!Number.isInteger(qty)||qty<1)return false;
+      const item=cart.find(i=>i.id===p.id);
+      if((item?.qty||0)+qty>p.stock){showToast('Không đủ tồn kho');return false;}
+      if(item)item.qty+=qty;else cart.push({id:p.id,name:p.name,price:p.price,qty});
+      renderCart();showToast('Đã thêm vào giỏ hàng');return true;
+    }
     function visibleProducts() {
       const q=query.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
       const matches=PRODUCTS.filter(p => (category==='all'||p.type===category) && p.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q));
@@ -804,15 +835,10 @@
       const matches=visibleProducts();document.getElementById('product-grid').innerHTML=matches.map(productCard).join('');
       document.getElementById('product-result-count').textContent=String(matches.length);document.getElementById('no-products').hidden=matches.length>0;
     }
-    function renderFeatured(){const list=[32,34,6,14].map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);document.getElementById('featured-grid').innerHTML=list.map(productCard).join('')}
-    function renderFilters(){const html=Object.entries(CATEGORY_NAMES).map(([key,label])=>`<button type="button" class="filter-chip ${key===category?'active':''}" onclick="chooseCategory('${key}')">${label}<span class="filter-count">${key==='all'?PRODUCTS.length:PRODUCTS.filter(p=>p.type===key).length}</span></button>`).join('');document.getElementById('desktop-filters').innerHTML=html;document.getElementById('mobile-filters').innerHTML=html}
-    function chooseCategory(value){category=value;renderFilters();renderProducts()}
-    function getProduct(id){return PRODUCTS.find(p=>p.id===id)}
-    function addToCart(id,qty=1){
-      if(!isMachineOnline){showToast('Máy đang tạm ngưng. Không thể thêm vào giỏ.');return false;}
-      const p=getProduct(id);if(!p)return;const current=cart.find(x=>x.id===id);const existing=current?current.qty:0;if(existing+qty>p.stock){showToast('Số lượng vượt quá hàng có sẵn');return false}
-      if(current)current.qty+=qty;else cart.push({id,qty,name:p.name,price:p.price});renderCart();showToast('✓ Đã thêm vào giỏ hàng');return true
-    }
+	function renderFeatured() {
+	    document.getElementById('featured-grid').innerHTML =
+	        PRODUCTS.slice(0, 4).map(productCard).join('');
+	}
     function changeCartQty(id,delta){const item=cart.find(x=>x.id===id);const p=getProduct(id);if(!item||!p)return;const next=item.qty+delta;if(next<=0){cart=cart.filter(x=>x.id!==id)}else if(next>p.stock){showToast('Đã đạt số lượng tối đa')}else item.qty=next;renderCart()}
     function removeCartItem(id){cart=cart.filter(x=>x.id!==id);renderCart()}
     
@@ -820,7 +846,7 @@
       const total=itemCount();
       return `<div class="cart-title"><h3>🛍️ Giỏ hàng của bạn</h3><small>${total} sản phẩm</small></div>
       <div class="cart-lines">${cart.length?cart.map(item=>{const p=getProduct(item.id);return `<div class="cart-row"><div class="cart-thumb">${p?.icon||'🍎'}</div><div><h4>${escapeHtml(item.name)}</h4><b>${vnd(item.price)}</b><div class="cart-qty"><div class="stepper"><button type="button" onclick="changeCartQty(${item.id},-1)" aria-label="Giảm số lượng">−</button><span>${item.qty}</span><button type="button" onclick="changeCartQty(${item.id},1)" aria-label="Tăng số lượng">+</button></div><button type="button" class="remove-btn" onclick="removeCartItem(${item.id})">Xóa</button></div></div></div>`}).join(''):`<div class="cart-empty"><div class="empty-symbol">🛒</div><b>Giỏ hàng đang trống</b><br>Chọn trái cây yêu thích để bắt đầu nhé.</div>`}</div>
-      <div class="cart-summary"><div class="summary-row"><span>Tạm tính</span><b>${vnd(cartTotal())}</b></div><div class="summary-row"><span>Phí dịch vụ (mô phỏng)</span><b>0 ₫</b></div><div class="summary-row total"><span>Tổng cộng</span><span>${vnd(cartTotal())}</span></div><button class="checkout-btn" onclick="openPayment()" ${!total?'disabled':''}>Thanh toán mô phỏng <span aria-hidden="true">→</span></button><p class="cart-disclaimer">Mô phỏng thanh toán tích hợp trong 30 giây</p></div>`;
+      <div class="cart-summary"><div class="summary-row"><span>Tạm tính</span><b>${vnd(cartTotal())}</b></div><div class="summary-row"><span>Phí dịch vụ (mô phỏng)</span><b>0 ₫</b></div><div class="summary-row total"><span>Tổng cộng</span><span>${vnd(cartTotal())}</span></div><button class="checkout-btn" onclick="openPayment()" ${!total?'disabled':''}>Thanh toán mô phỏng <span aria-hidden="true">→</span></button><p class="cart-disclaimer">Thanh toán demo, chưa kết nối ngân hàng</p></div>`;
     }
     function renderCart(){const html=cartHtml();document.getElementById('desktop-cart').innerHTML=html;document.getElementById('drawer-cart').innerHTML=html;document.getElementById('header-cart-count').textContent=itemCount();document.getElementById('mobile-cart-info').textContent=itemCount()+' sản phẩm';document.getElementById('mobile-cart-total').textContent=vnd(cartTotal())+' →'}
     function openCart(){document.getElementById('cart-drawer-overlay').classList.add('open');updateScrollLock()}
@@ -833,7 +859,7 @@
     
     function selectPayMethod(key){
       selectedPayment = key;
-      document.getElementById('payment-methods').innerHTML = Object.entries(PAYMENT_OPTIONS).map(([k,v])=>`
+      document.getElementById('payment-methods').innerHTML = Object.entries(PAYMENT_OPTIONS).filter(([k])=>k==='qr').map(([k,v])=>`
         <button type="button" class="method ${k===selectedPayment?'active':''}" onclick="selectPayMethod('${k}')">
           <i class="fa-solid ${v.icon}"></i> ${v.name}
         </button>
@@ -841,7 +867,7 @@
       
       const display = document.getElementById('payment-instructions');
       if(key === 'qr'){
-        display.innerHTML = `<div class="qr-scanner-box"><div class="scan-laser"></div><img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=FRESHVEND_ORDER_CHECKOUT" alt="QR Ngân Hàng"></div><span style="font-size:0.85rem; font-weight:800; color:var(--text);">Mở App Ngân hàng bất kỳ để quét mã</span><span style="font-size:0.75rem; color:var(--muted); margin-top:2px;">Hệ thống xác nhận tự động trong 30 giây</span>`;
+        display.innerHTML = `<div class="qr-scanner-box"><div class="scan-laser"></div><img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=FRESHVEND_ORDER_CHECKOUT" alt="QR Ngân Hàng"></div><span style="font-size:0.85rem; font-weight:800; color:var(--text);">QR minh họa — không chuyển tiền</span><span style="font-size:0.75rem; color:var(--muted); margin-top:2px;">Chưa kết nối cổng thanh toán thật</span>`;
       } else if(key === 'momo'){
         display.innerHTML = `<div style="width: 65px; height: 65px; background: #a50064; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; margin-bottom: 8px;"><i class="fa-solid fa-wallet"></i></div><div style="font-weight: 800; font-size: 0.95rem;">Ví MoMo / ZaloPay</div><span style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Quét mã ví điện tử tích hợp trên màn hình máy</span>`;
       } else if(key === 'card'){
@@ -852,8 +878,9 @@
     }
 
     async function openPayment(){
+      if(paymentBusy) return;
       if(!cart.length){ showToast('Hãy thêm sản phẩm vào giỏ trước'); return; }
-      if(cart.some(i=>i.qty>getProduct(i.id).stock)){ showToast('Sản phẩm vượt tồn kho'); return; }
+      if(cart.some(i=>!getProduct(i.id)||i.qty>getProduct(i.id).stock)){ showToast('Sản phẩm vượt tồn kho'); return; }
       closeCart(); closeDetail();
       
       try {
@@ -882,7 +909,7 @@
       const el=document.getElementById('countdown-timer');
       el.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
       el.classList.toggle('danger',remaining<=10);
-      if(remaining<=0){closePayment();showToast('Đã hết thời gian giữ đơn 30 giây. Vui lòng thử lại.');}
+      if(remaining<=0){closePayment();showToast('Đã hết thời gian giữ đơn. Vui lòng thử lại.');}
     }
 
     function closePayment(){
@@ -892,43 +919,53 @@
       updateScrollLock();
     }
 
+    let paymentBusy = false;
     async function simulateSuccess(){
-      if(Date.now() >= reservationDeadline){ closePayment(); showToast('Đơn hàng đã hết hạn giữ chỗ'); return; }
+      if(paymentBusy) return;
+      if(Date.now() >= reservationDeadline){closePayment();showToast('Đơn hàng đã hết hạn. Hãy tạo đơn mới.');return;}
+      paymentBusy = true;
+      const orderId = txId;
+      const items = cart.map(i=>({...i}));
+      const total = cartTotal();
       closePayment();
-      
       const overlay = document.getElementById('dispensing-overlay');
       const progressBar = document.getElementById('dispense-progress-bar');
       const statusLabel = document.getElementById('dispense-status-label');
-      
-      overlay.classList.add('open');
-      updateScrollLock();
-      progressBar.style.width = '30%';
-      statusLabel.textContent = 'Đang xử lý giao dịch thanh toán...';
-
+      overlay.classList.add('open');updateScrollLock();
+      progressBar.style.width='20%';
+      statusLabel.textContent='Đang tạo thanh toán QR giả lập...';
       try {
-          await apiProcessPayment(txId, selectedPayment);
-          progressBar.style.width = '60%';
-          statusLabel.textContent = 'Đang kích hoạt trục xoay khay...';
-
-          const dispenseResult = await apiCheckDispenseStatus(txId);
-          progressBar.style.width = '100%';
-
-          setTimeout(() => {
-              overlay.classList.remove('open');
-              updateScrollLock();
-
-              if (dispenseResult.status === 'JAMMED') {
-                  document.getElementById('error-tx-id').textContent = '#' + txId;
-                  document.getElementById('jam-error-overlay').classList.add('open');
-              } else {
-                  executeSuccessfulDispense();
-              }
-          }, 600);
-
-      } catch (error) {
-          overlay.classList.remove('open');
-          updateScrollLock();
-          showToast('Giao dịch lỗi: ' + error.message);
+        const {data: payment} = await apiProcessPayment(orderId,'qr');
+        if(!payment.providerRef) throw new Error('API không trả providerRef');
+        await apiRequest('/gateway/payment-events', {
+          method:'POST', body:JSON.stringify({providerRef:payment.providerRef,status:'PAID',eventKey:crypto.randomUUID(),paymentId:payment.paymentId ?? payment.id,amountVnd:payment.amountVnd ?? total})
+        });
+        const {data: paidOrder} = await apiRequest(`/orders/${orderId}`);
+        if(paidOrder.status !== 'PAID') throw new Error('Đơn chưa được xác nhận PAID');
+        progressBar.style.width='50%';
+        statusLabel.textContent='Đang tạo lệnh nhả hàng giả lập...';
+        const {data: commands} = await apiRequest(`/orders/${orderId}/dispenses`,{method:'POST'});
+        const list = Array.isArray(commands) ? commands : (commands.commands ?? commands.dispenses ?? [commands]);
+        if(list.length !== items.reduce((n,i)=>n+i.qty,0) || list.some(c=>!c.commandKey)) throw new Error('Danh sách lệnh nhả hàng không khớp đơn');
+        for(const c of list){
+          if(c.status==='DELIVERED') continue;
+          await apiRequest(`/machines/${API_CONFIG.machineId}/dispense-events`,{method:'POST',body:JSON.stringify({commandKey:c.commandKey,eventKey:crypto.randomUUID(),result:'SUCCESS'})});
+        }
+        const {data: completed} = await apiRequest(`/orders/${orderId}`);
+        if(completed.status !== 'COMPLETED') throw new Error('Backend chưa xác nhận COMPLETED');
+        progressBar.style.width='100%';
+        statusLabel.textContent='Đã hoàn tất giao hàng giả lập';
+        cart=[];
+        const fetched=await apiGetCatalog();
+        PRODUCTS=fetched.map(p=>({...p,icon:fruitIcon(p)}));
+        renderFilters();renderProducts();renderFeatured();renderCart();
+        document.getElementById('receipt-content').innerHTML=`<div class="receipt-row"><span>Mã đơn</span><strong>#${escapeHtml(orderId)}</strong></div><div class="receipt-row"><span>Thời gian</span><strong>${escapeHtml(new Date().toLocaleString('vi-VN'))}</strong></div><div class="receipt-row"><span>Trạng thái</span><strong>COMPLETED (mô phỏng)</strong></div><hr>${items.map(i=>`<div class="receipt-row"><span>${escapeHtml(i.name)} ×${i.qty}</span><strong>${vnd(i.price*i.qty)}</strong></div>`).join('')}<hr><div class="receipt-row"><span>Tổng tiền mô phỏng</span><strong>${vnd(completed.totalVnd ?? total)}</strong></div>`;
+        document.getElementById('receipt-overlay').classList.add('open');
+      } catch(error){
+        console.error('FreshVend order',orderId,error);
+        alert('Đơn #'+orderId+': '+error.message+'\nKiểm tra trạng thái trong Swagger trước khi mua lại.');
+      } finally {
+        overlay.classList.remove('open');updateScrollLock();paymentBusy=false;
       }
     }
 
@@ -963,13 +1000,13 @@
       document.getElementById('jam-error-overlay').classList.remove('open');
       showToast('Đang khởi động lại motor nhả khay vòng phụ...');
       setTimeout(() => {
-        showDispensingState();
+        showToast('Cần kiểm tra lệnh nhả hàng qua API.');
       }, 1000);
     }
 
     function autoRefund() {
       document.getElementById('jam-error-overlay').classList.remove('open');
-      showToast('✓ Đã hủy giao dịch & hoàn tiền tự động 100% về tài khoản của bạn!');
+      showToast('Cần kiểm tra hoàn tiền qua API quản trị.');
     }
 
     function executeSuccessfulDispense(){
@@ -1037,13 +1074,53 @@
     function adminLogout(){adminLoggedIn=false;goToPage('home');showToast('Đã đăng xuất admin');}
     const originalGoToPage=goToPage;
     goToPage=function(page){if(page==='admin'&&!adminLoggedIn){openAdminLogin();return;}originalGoToPage(page);if(page==='admin')renderAdminExtended();};
-    function persistProducts(){localStorage.setItem('freshvend_products_demo',JSON.stringify(PRODUCTS));}
-    function renderAdminExtended(){if(!adminLoggedIn)return;const tbody=document.getElementById('admin-products-list');if(!tbody)return;tbody.innerHTML=PRODUCTS.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(CATEGORY_NAMES[p.type]||p.type)}</td><td>${vnd(p.price)}</td><td>${p.stock}</td><td><div class="admin-products-actions"><button class="edit" onclick="editAdminProduct(${p.id})">Sửa</button><button class="delete" onclick="deleteAdminProduct(${p.id})">Xóa</button></div></td></tr>`).join('');renderSalesStats();}
-    function showProductForm(product=null){if(!adminLoggedIn)return;document.getElementById('product-form-title').textContent=product?'Cập nhật sản phẩm':'Thêm sản phẩm';document.getElementById('edit-product-id').value=product?.id||'';document.getElementById('manage-name').value=product?.name||'';document.getElementById('manage-category').value=product?.type||'noidia';document.getElementById('manage-price').value=product?.price||'';document.getElementById('manage-stock').value=product?.stock??0;document.getElementById('manage-image').value=product?.image||'';document.getElementById('admin-product-overlay').classList.add('open');updateScrollLock();}
+    let adminProducts = [], adminBusy = false;
+    async function renderAdminExtended(){
+      if(!adminLoggedIn)return;
+      const tbody=document.getElementById('admin-products-list');
+      renderSalesStats();
+      try {
+        const {data}=await apiRequest('/products');
+        const catalog=await apiGetCatalog();
+        adminProducts=data.map(p=>({...p,id:Number(p.id),price:Number(p.priceVnd),image:p.imageUrl||'',type:RAW_PRODUCTS.find(x=>x.name.trim()===p.name.trim())?.type||(/apple|táo/i.test(p.name)?'tao':'noidia'),stock:catalog.find(x=>x.id===Number(p.id))?.stock??0}));
+        tbody.innerHTML=adminProducts.map(p=>`<tr><td>${escapeHtml(p.name)} <small>(${escapeHtml(p.sku)})</small></td><td>${escapeHtml(CATEGORY_NAMES[p.type]||p.type)}</td><td>${vnd(p.price)}</td><td>${p.active?p.stock:'—'}</td><td><div class="admin-products-actions"><button class="edit" onclick="editAdminProduct(${p.id})">Sửa</button><button class="delete" onclick="toggleAdminProduct(${p.id})">${p.active?'Ngừng bán':'Mở bán lại'}</button></div></td></tr>`).join('');
+      }catch(error){tbody.textContent='Không tải được sản phẩm: '+error.message;}
+    }
+    function showProductForm(product=null){
+      if(!adminLoggedIn||adminBusy)return;
+      document.getElementById('product-form-title').textContent=product?'Cập nhật sản phẩm':'Thêm sản phẩm';
+      document.getElementById('edit-product-id').value=product?.id||'';
+      document.getElementById('manage-name').value=product?.name||'';
+      document.getElementById('manage-category').value=product?.type||'noidia';
+      document.getElementById('manage-price').value=product?.price||'';
+      document.getElementById('manage-stock').value=product?.stock??0;
+      document.getElementById('manage-image').value=product?.image||'';
+      document.getElementById('admin-product-overlay').classList.add('open');updateScrollLock();
+    }
     function closeProductForm(){document.getElementById('admin-product-overlay').classList.remove('open');updateScrollLock();}
-    function editAdminProduct(id){const p=PRODUCTS.find(x=>x.id===id);if(p)showProductForm(p);}
-    function saveAdminProduct(e){e.preventDefault();const id=document.getElementById('edit-product-id').value;const data={name:document.getElementById('manage-name').value.trim(),type:document.getElementById('manage-category').value,price:Number(document.getElementById('manage-price').value),stock:Number(document.getElementById('manage-stock').value),image:document.getElementById('manage-image').value.trim()};if(!data.name||data.price<=0||data.stock<0){showToast('Vui lòng kiểm tra dữ liệu sản phẩm');return;}if(id){const p=PRODUCTS.find(x=>x.id===Number(id));Object.assign(p,data,{icon:fruitIcon(data)});}else{const newId=Math.max(0,...PRODUCTS.map(p=>Number(p.id)||0))+1;PRODUCTS.push({...data,id:newId,code:String(newId).padStart(2,'0'),icon:fruitIcon(data)});}persistProducts();closeProductForm();renderProducts();renderFeatured();renderAdminExtended();showToast('Đã lưu sản phẩm (demo local)');}
-    function deleteAdminProduct(id){if(!confirm('Bạn chắc chắn muốn xóa sản phẩm này?'))return;PRODUCTS=PRODUCTS.filter(p=>p.id!==id);persistProducts();renderProducts();renderFeatured();renderAdminExtended();showToast('Đã xóa sản phẩm');}
+    function editAdminProduct(id){const p=adminProducts.find(x=>x.id===id);if(p)showProductForm(p);}
+    async function refreshAdminProducts(){
+      PRODUCTS=(await apiGetCatalog()).map(p=>({...p,icon:fruitIcon(p)}));
+      cart=cart.filter(i=>getProduct(i.id)&&getProduct(i.id).stock>=i.qty);
+      cart.forEach(i=>{const p=getProduct(i.id);i.name=p.name;i.price=p.price;});
+      renderFilters();renderProducts();renderFeatured();renderCart();await renderAdminExtended();
+    }
+    async function saveAdminProduct(e){
+      e.preventDefault();if(!adminLoggedIn||adminBusy)return;
+      const id=document.getElementById('edit-product-id').value;
+      const data={name:document.getElementById('manage-name').value.trim(),priceVnd:Number(document.getElementById('manage-price').value),imageUrl:document.getElementById('manage-image').value.trim()};
+      if(!data.name||!Number.isSafeInteger(data.priceVnd)||data.priceVnd<=0){showToast('Kiểm tra tên và giá');return;}
+      if(!id){data.sku='FR-'+crypto.randomUUID().slice(0,12);data.active=true;}
+      adminBusy=true;const btn=e.target.querySelector('button[type="submit"]');btn.disabled=true;
+      try{await apiRequest(id?'/products/'+id:'/products',{method:id?'PUT':'POST',body:JSON.stringify(data)});closeProductForm();showToast(id?'Đã cập nhật sản phẩm':'Đã thêm sản phẩm; cần gán khay và nhập kho');await refreshAdminProducts();}
+      catch(error){showToast(error.message);}finally{adminBusy=false;btn.disabled=false;}
+    }
+    async function toggleAdminProduct(id){
+      const p=adminProducts.find(x=>x.id===id);if(!adminLoggedIn||adminBusy||!p)return;
+      if(!confirm((p.active?'Ngừng bán ':'Mở bán lại ')+p.name+'?'))return;
+      adminBusy=true;
+      try{await apiRequest('/products/'+id+'/active',{method:'PATCH',body:JSON.stringify({active:!p.active})});showToast('Đã cập nhật trạng thái');await refreshAdminProducts();}catch(error){showToast(error.message);}finally{adminBusy=false;}
+    }
     function renderSalesStats(){const revenue=salesRecords.reduce((s,r)=>s+r.total,0),orders=salesRecords.length,items=salesRecords.reduce((s,r)=>s+r.items.reduce((a,i)=>a+i.qty,0),0);const tally={};salesRecords.forEach(r=>r.items.forEach(i=>tally[i.name]=(tally[i.name]||0)+i.qty));const top=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0];document.getElementById('sales-revenue').textContent=vnd(revenue);document.getElementById('sales-orders').textContent=orders;document.getElementById('sales-items').textContent=items;document.getElementById('sales-top').textContent=top?top[0]+' ('+top[1]+')':'—';document.getElementById('sales-product-breakdown').innerHTML=Object.entries(tally).sort((a,b)=>b[1]-a[1]).map(([name,q])=>`<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid var(--line);font-size:11px"><span>${escapeHtml(name)}</span><b>${q} phần đã bán</b></div>`).join('')||'<p class="admin-note">Chưa có giao dịch demo thành công.</p>'; }
     const originalSuccessfulDispense=executeSuccessfulDispense;
     executeSuccessfulDispense=function(){const saleItems=cart.map(i=>({name:i.name,qty:i.qty,price:i.price}));salesRecords.push({date:new Date().toISOString(),total:cartTotal(),items:saleItems});localStorage.setItem('freshvend_sales_demo',JSON.stringify(salesRecords));originalSuccessfulDispense();renderAdminExtended();};
